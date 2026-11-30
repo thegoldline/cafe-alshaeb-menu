@@ -37,6 +37,12 @@ jobs:
 
       - run: npm run build
 
+      - name: Add IndexNow verification files
+        continue-on-error: true
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: node scripts/indexnow-content.mjs
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
