@@ -1,0 +1,32 @@
+name: Notify IndexNow after Pages deploy
+
+on:
+  workflow_run:
+    workflows: [Deploy menu to GitHub Pages]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: indexnow-menu
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the live menu and notify on content changes
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          INDEXNOW_DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: node scripts/indexnow-submit.mjs
